@@ -1,18 +1,17 @@
 Config = {
   MenuKey = 'F5',            -- players can change it with `bind` in the F8 console
   Unit = 'mph',              -- 'mph' or 'km/h'
-  Hud = true,                -- cash and level
+  Hud = 'auto',              -- cash and level. 'auto': off when zex_hud runs. true or false to force it
   Speedometer = 'auto',      -- 'auto': off when zex_speedo runs. true or false to force it
 
-  -- 'auto': off when zexframework runs, because it already places and revives players.
-  Spawn = 'auto',
-  -- Used until an admin saves a spawn in the menu. This one is the arrival point ZEX ships with.
-  DefaultSpawn = { x = -2152.20, y = -5613.62, z = 4.84, h = 186.0 },
+  -- The money is the one of ZEX (Config.StartMoney of zexframework is what a new player owns).
+  Account = 'money',         -- 'money': the cash. 'bank': the bank
+
+  Respawn = true,            -- gets the players up at the closest respawn point. false: another script does it
   RespawnSeconds = 6,
   HospitalBill = 250,        -- taken at each respawn, never below zero
 
-  StartCash = 15000,
-  StartVehicle = 'blista2',
+  StartVehicle = 'blista2',  -- given once to each new character. false: none
   MaxGarage = 40,
   SellShare = 0.5,           -- part of the price given back
   LookPrice = 4500,          -- a factory look for a vehicle you own
@@ -43,8 +42,8 @@ Config = {
     xp = 220,
   },
 
-  -- /vfadmin and the Admin tab. In server.cfg: add_ace group.admin vicefreeroam.admin allow
-  Ace = 'vicefreeroam.admin',
+  -- The ranks of ZEX that see the Admin tab and use /vfadmin.
+  Admins = { 'admin', 'superadmin', 'owner' },
 
   Weathers = {
     { 'Clear', 'am_clear' }, { 'Sunny', 'am_sunny' }, { 'Fog', 'am_fog' }, { 'Rain', 'rain' },

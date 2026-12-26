@@ -1,7 +1,7 @@
 -- Creates the vehicle the server agreed to, puts the player in it, and tells the server which one it is.
 local busy = false
 
-local function make(name)
+local function make(name, plate)
   local look = name:find('_preset%d*$') ~= nil
   local model = look and name or GetHashKey(name)   -- ZexM finds the vehicle of a look by itself
   RequestModel(model)
@@ -20,14 +20,15 @@ local function make(name)
   SetModelAsNoLongerNeeded(model)
   if not v or v == 0 then return nil, type(why) == 'string' and why or 'ZexM did not create this vehicle' end
   SetVehicleOnGroundProperly(v)
+  if plate and Z.SetVehiclePlateText then Z.SetVehiclePlateText(v, plate) end
   SetPedIntoVehicle(ped, v, -1)
   return v
 end
 
-RegisterNetEvent('vf:vehicle', function(name)
+RegisterNetEvent('vf:vehicle', function(name, plate)
   if busy then return end
   busy = true
-  local ok, v, why = pcall(make, name)
+  local ok, v, why = pcall(make, name, plate)
   busy = false
   if not ok or not v then
     if not ok then print('Vice Freeroam: ' .. tostring(v)) end

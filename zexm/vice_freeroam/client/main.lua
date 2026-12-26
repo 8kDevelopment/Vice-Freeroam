@@ -1,11 +1,11 @@
--- The menu, the HUD, arriving, dying and travelling.
+-- The menu, the HUD, dying and travelling. ZEX places the players and gets them up.
 local open, pageReady, hud = false, false, true
 local player, places, isAdmin = nil, {}, false
 local waiting, last = {}, 0
 
 function VF.Page(action, data) SendNUIMessage({ action = action, data = data }) end
-function VF.Tell(text, kind) VF.Page('notify', { text = text, kind = kind or 'info' }) end
-RegisterNetEvent('vf:notify', VF.Tell)
+function VF.Tell(text, kind) ZEX.Notify(text, kind or 'info') end
+function VF.IsPageReady() return pageReady end
 
 -- A question to the server. In a thread. Returns { ok, message, data }.
 function VF.Ask(name, data)
@@ -36,7 +36,8 @@ end
 RegisterCommand('vf_menu', function()
   if open then return VF.Close() end
   if not pageReady or IsNuiFocused() or IsPauseMenuActive() then return end
-  if not player then return VF.Tell('Your progress is still loading') end
+  if ZEX.IsDead() then return end
+  if not player then return VF.Tell('Your profile is still loading') end
   open = true
   SetNuiFocus(true, true)
   VF.Page('open')
@@ -45,7 +46,7 @@ RegisterKeyMapping('vf_menu', 'Vice Freeroam: open the menu', 'keyboard', Config
 
 RegisterNUICallback('ready', function(_, cb)
   pageReady = true
-  cb({ vehicles = Vehicles, unit = Config.Unit, key = Config.MenuKey, weathers = Config.Weathers, hud = Config.Hud,
+  cb({ vehicles = Vehicles, unit = Config.Unit, key = Config.MenuKey, weathers = Config.Weathers,
     prices = { look = Config.LookPrice, repair = Config.RepairPrice, travel = Config.Travel.price, share = Config.SellShare },
     player = player, places = places, admin = isAdmin })
 end)
@@ -66,19 +67,14 @@ RegisterNUICallback('hud', function(d, cb) hud = d.on == true cb({}) end)
 -- Blips ---------------------------------------------------------------------------------------------
 
 local blips = {}
-local function clearBlips() for _, b in ipairs(blips) do RemoveBlip(b) end blips = {} end
+local function clearBlips() for _, b in ipairs(blips) do ZEX.RemoveBlip(b) end blips = {} end
 local function drawBlips()
   clearBlips()
   for _, p in ipairs(places) do
     local at = p.kind == 'race' and p.data.points[1] or p.kind ~= 'spawn' and p.data
     if at then
-      local b = AddBlipForCoord(at.x + 0.0, at.y + 0.0, at.z + 0.0)
-      if b and b ~= 0 then
-        BeginTextCommandSetBlipName('STRING')
-        AddTextComponentSubstringPlayerName(({ race = 'Race: ', trap = 'Speed trap: ', travel = '' })[p.kind] .. p.name)
-        EndTextCommandSetBlipName(b)
-        blips[#blips + 1] = b
-      end
+      blips[#blips + 1] = ZEX.CreateBlip({ coords = { x = at.x, y = at.y, z = at.z },
+        name = ({ race = 'Race: ', trap = 'Speed trap: ', travel = '' })[p.kind] .. p.name })
     end
   end
 end
@@ -91,7 +87,7 @@ RegisterNetEvent('vf:start', function(d)
   drawBlips()
 end)
 
--- Arriving, travelling, dying -----------------------------------------------------------------------
+-- Travelling, dying -----------------------------------------------------------------------
 
 local function loadingScreen()
   return GetIsLoadingScreenActive() or Z.IsLoadingScreenShown and Z.IsLoadingScreenShown() or false
@@ -115,48 +111,18 @@ function VF.Move(to)
   DoScreenFadeIn(500)
 end
 
-RegisterNetEvent('vf:arrive', function(s)
-  local arrive = Z.SetArrivalPoint or SixMSetArrivalPoint or ZexMSetArrivalPoint
-  if loadingScreen() and arrive then
-    arrive(s.x + 0.0, s.y + 0.0, s.z + 0.0, (s.h or 0) + 0.0, s.x + 0.0, s.y + 0.0, s.z + 0.0, (s.h or 0) + 0.0)
-  elseif loadingScreen() then
-    while loadingScreen() do Wait(100) end
-    VF.Move(s)
-  end   -- already in the world, the resource was restarted: they stay where they are
-end)
 RegisterNetEvent('vf:travel', function(p) VF.Move(p) end)
 
-RegisterNetEvent('vf:respawn', function(s)
-  DoScreenFadeOut(400)
-  Wait(450)
-  NetworkResurrectLocalPlayer(s.x + 0.0, s.y + 0.0, s.z + 0.0, (s.h or 0) + 0.0, true, false)
-  local ped = PlayerPedId()
-  ClearPedTasksImmediately(ped)
-  local max = GetEntityMaxHealth(ped)
-  SetEntityHealth(ped, max and max > 0 and max or 200)
-  VF.Page('dead', false)
-  VF.Move(s)
+RegisterNetEvent('vf:dead', function(seconds)
+  VF.Close()
+  VF.Page('dead', seconds)
 end)
-
-CreateThread(function()
-  local told = 0
-  while true do
-    Wait(500)
-    if VF.OwnsSpawn() and not loadingScreen() then
-      local ped = PlayerPedId()
-      if ped and ped ~= 0 and IsEntityDead(ped) then
-        if GetGameTimer() - told > (Config.RespawnSeconds + 6) * 1000 then   -- asked again if nothing came
-          told = GetGameTimer()
-          VF.Close()
-          VF.Page('dead', Config.RespawnSeconds)
-          TriggerServerEvent('vf:dead')
-        end
-      elseif told > 0 then told = 0 VF.Page('dead', false) end
-    end
-  end
-end)
+AddEventHandler('zex:onRespawn', function() VF.Page('dead', false) end)
 
 -- HUD -----------------------------------------------------------------------------------------------
+
+local behind = false   -- the inventory of ZEX is open
+AddEventHandler('zex:onInventoryOpen', function(yes) behind = yes == true end)
 
 CreateThread(function()
   while not pageReady do Wait(200) end
@@ -166,12 +132,13 @@ CreateThread(function()
     local ped = PlayerPedId()
     local v = GetVehiclePedIsIn(ped, false)
     local meter = Config.Speedometer == true or Config.Speedometer == 'auto' and GetResourceState('zex_speedo') ~= 'started'
-    local visible = player ~= nil and hud and not IsPauseMenuActive() and not loadingScreen()
+    local visible = player ~= nil and hud and not behind and not IsPauseMenuActive() and not loadingScreen()
     local speed = visible and meter and v and v ~= 0 and math.floor(GetEntitySpeed(v) * factor + 0.5) or nil
-    local now = tostring(visible) .. tostring(speed)
+    local cash = visible and (Config.Hud == true or Config.Hud == 'auto' and GetResourceState('zex_hud') ~= 'started')
+    local now = tostring(cash) .. tostring(speed)
     if now ~= shown then
       shown = now
-      VF.Page('hud', { on = visible, speed = speed })
+      VF.Page('hud', { on = cash, speed = speed })
     end
     Wait(speed and 100 or 400)
   end
@@ -184,6 +151,6 @@ AddEventHandler('onClientResourceStop', function(name)
 end)
 
 CreateThread(function()
-  while not PlayerPedId() or PlayerPedId() == 0 do Wait(100) end
+  while not pageReady do Wait(100) end
   TriggerServerEvent('vf:ready')
 end)

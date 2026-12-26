@@ -8,9 +8,10 @@ Apache License, Version 2.0. Files changed from the original say so in their
 first line. StreetKings logos and brand art were removed. Vice Freeroam is an
 independent project: it is not affiliated with or endorsed by the StreetKings team.
 
-The ZexM edition takes model names and calling conventions from ZEX
-(https://github.com/getsixm/zex), MIT License, Copyright (c) 2026 ZexM. Its
-license text is in licenses/ZEX-MIT.txt.
+The ZexM edition includes ZEX 0.9.0 (zexm/zexframework and zexm/zex_sql,
+https://github.com/getsixm/zex, commit 8a5f756), MIT License, Copyright (c) 2026
+ZexM. Only zexframework/config.lua was changed. Vehicle names in vice_freeroam come
+from it too. License text: licenses/ZEX-MIT.txt.
 
 Fonts: Monoton, Righteous, Bebas Neue, Inter and Oswald, SIL Open Font License 1.1.
 The license of each one is next to it. jQuery: MIT License.

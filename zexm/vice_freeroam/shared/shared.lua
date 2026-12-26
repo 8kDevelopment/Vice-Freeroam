@@ -14,9 +14,3 @@ function VF.Distance(a, b)
   local x, y, z = a.x - b.x, a.y - b.y, a.z - b.z
   return math.sqrt(x * x + y * y + z * z)
 end
-
--- With zexframework, arrival and death are its job.
-function VF.OwnsSpawn()
-  if Config.Spawn ~= 'auto' then return Config.Spawn == true end
-  return GetResourceState('zexframework') ~= 'started'
-end

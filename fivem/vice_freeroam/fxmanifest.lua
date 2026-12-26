@@ -5,7 +5,7 @@ game 'gta5'
 name 'vice_freeroam'
 author '8kDevelopment (based on StreetKings by 919DESIGN & Envi-Scripts)'
 description 'Vice Freeroam: open-world freeroam framework for FiveM'
-version '1.0.0'
+version '2.0.0'
 
 dependencies {
     'oxmysql',

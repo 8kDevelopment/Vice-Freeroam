@@ -46,10 +46,11 @@
   const row = (title, sub, ...acts) => el('div', { class: 'row' }, el('div', {}, el('b', {}, title), sub ? el('small', {}, sub) : null), acts);
 
   function toast(text, kind) {
-    const t = el('div', { class: 'toast ' + (kind || 'info') }, text);
+    const d = typeof text === 'object' ? text : { text };
+    const t = el('div', { class: 'toast ' + (d.kind || kind || 'info') }, el('div', {}, d.title && el('small', {}, d.title), d.text), d.amount && el('b', {}, d.amount));
     $('toasts').append(t);
     while ($('toasts').children.length > 4) $('toasts').firstChild.remove();
-    setTimeout(() => t.remove(), 5000);
+    setTimeout(() => t.remove(), Math.max(2, Math.min(60, d.seconds || 5)) * 1000);
   }
 
   const places = (kind) => (info.places || []).filter((p) => p.kind === kind);
@@ -71,18 +72,18 @@
     } },
     garage: { title: 'Garage', name: 'Garage', draw() {
       if (looksFor !== null && player.garage[looksFor]) {
-        const g = player.garage[looksFor], v = model(g.model), slot = looksFor + 1;
+        const g = player.garage[looksFor], v = model(g.model), plate = g.plate;
         return [el('div', { class: 'tools' }, el('button', { type: 'button', class: 'quiet', onclick: () => { looksFor = null; draw(); } }, 'Back to the garage')),
           el('h2', {}, 'Looks for the ' + v.name), el('p', {}, 'Ready-made looks from the game. They show the next time you take the vehicle out.'),
-          row('Standard', g.look ? '' : 'On it now', button('Put it back', 'look', { slot, model: g.model }, { class: 'quiet', disabled: !g.look })),
-          v.looks.map((l) => row(l[1], g.look === l[0] ? 'On it now' : money(info.prices.look), button('Buy', 'look', { slot, model: g.model, look: l[0] }, { disabled: g.look === l[0] })))];
+          row('Standard', g.look ? '' : 'On it now', button('Put it back', 'look', { plate }, { class: 'quiet', disabled: !g.look })),
+          v.looks.map((l) => row(l[1], g.look === l[0] ? 'On it now' : money(info.prices.look), button('Buy', 'look', { plate, look: l[0] }, { disabled: g.look === l[0] })))];
       }
       return player.garage.map((g, i) => {
         const v = model(g.model), look = v && v.looks && v.looks.find((l) => l[0] === g.look);
-        return row(look ? look[1] : v ? v.name : g.model, v ? v.class : '',
-          button('Take out', 'spawn', { slot: i + 1 }),
+        return row(look ? look[1] : v ? v.name : g.model, (v ? v.class + ', ' : '') + 'plate ' + g.plate,
+          button('Take out', 'spawn', { plate: g.plate }),
           v && v.looks && el('button', { type: 'button', class: 'quiet', onclick: () => { looksFor = i; draw(); } }, 'Looks'),
-          button('Sell, ' + money((v ? v.price : 0) * info.prices.share), 'sell', { slot: i + 1, model: g.model }, { class: 'quiet', disabled: player.garage.length < 2 }));
+          button('Sell, ' + money((v ? v.price : 0) * info.prices.share), 'sell', { plate: g.plate }, { class: 'quiet', disabled: player.garage.length < 2 }));
       });
     } },
     shop: { title: 'Vehicle shop', name: 'Shop', draw() {
@@ -106,10 +107,10 @@
     } },
     leaders: { title: 'Top players', name: 'Leaderboard', async enter() { leaders = null; const a = await ask('leaders', {}); leaders = a.data || []; if (tab === 'leaders') draw(); }, draw() {
       if (!leaders) return [el('p', {}, 'Loading…')];
-      return leaders.map((p, i) => row(`${i + 1}. ${p.name}`, 'Level ' + p.level, el('span', { class: 'n' }, money(p.cash))));
+      return leaders.map((p, i) => row(`${i + 1}. ${p.name}`, p.wins + (p.wins === 1 ? ' race won' : ' races won'), el('span', { class: 'n' }, 'Level ' + p.level)));
     } },
     admin: { title: 'Admin', name: 'Admin', admin: true, draw() {
-      const name = el('input', { maxLength: 40, placeholder: 'Ocean Drive' }), kind = el('select', {}, [['travel', 'Fast travel'], ['spawn', 'Spawn point'], ['trap', 'Speed trap']].map(([v, t]) => el('option', { value: v }, t)));
+      const name = el('input', { maxLength: 40, placeholder: 'Ocean Drive' }), kind = el('select', {}, [['travel', 'Fast travel'], ['spawn', 'Respawn point'], ['trap', 'Speed trap']].map(([v, t]) => el('option', { value: v }, t)));
       const rname = el('input', { maxLength: 40, placeholder: 'Causeway sprint' }), loop = el('input', { type: 'checkbox' }), laps = el('input', { type: 'number', min: 1, max: 20, value: 3 });
       const hour = el('input', { type: 'number', min: 0, max: 23, value: 21 });
       return [el('h2', {}, 'Save a place where you stand'),
@@ -120,7 +121,7 @@
         el('h2', {}, 'Weather and time, for everyone'),
         el('div', { class: 'chips' }, info.weathers.map((w) => button(w[0], 'admin:weather', { weather: w[1] }, { class: 'quiet' }))),
         el('div', { class: 'tools' }, el('label', {}, 'Hour', hour), button('Set the time', 'admin:time', () => ({ hour: hour.value }), { class: 'quiet' })),
-        el('h2', {}, 'Saved places'), (info.places || []).length ? info.places.map((p) => row(p.name, { race: 'Race', travel: 'Fast travel', spawn: 'Spawn point', trap: 'Speed trap' }[p.kind], removeButton(p))) : el('p', {}, 'Nothing saved yet.')];
+        el('h2', {}, 'Saved places'), (info.places || []).length ? info.places.map((p) => row(p.name, { race: 'Race', travel: 'Fast travel', spawn: 'Respawn point', trap: 'Speed trap' }[p.kind], removeButton(p))) : el('p', {}, 'Nothing saved yet.')];
     } },
   };
   // Asked twice: removing a race also removes its best times.
@@ -162,6 +163,27 @@
     if (d.state === 'running') { $('raceSub').textContent = `Checkpoint ${d.next} of ${d.total}`; every(100, () => { $('raceMain').textContent = clock(performance.now() - from).slice(0, -1); }); }
   }
 
+  // A question of ZEX: an amount to write, or a line to choose.
+  function question(q) {
+    const box = $('question');
+    box.hidden = !q;
+    if (!q) return box.replaceChildren();
+    const give = (value, reason) => post('answer', value === undefined ? {} : { value, reason });
+    const head = [el('h2', {}, q.title || ''), q.note && el('p', {}, q.note)], no = el('button', { type: 'button', class: 'quiet', onclick: () => give() }, 'Cancel');
+    if (q.list) {
+      box.replaceChildren(el('div', { class: 'card' }, head, el('div', { class: 'lines' }, q.list.map((l, i) => el('button', { type: 'button', class: 'quiet', onclick: () => give(i + 1) },
+        el('span', {}, l.label, l.note && el('small', {}, l.note)), l.count !== undefined && l.count !== null && el('b', {}, String(l.count))))), no));
+      box.querySelector('button').focus();
+      return;
+    }
+    const n = el('input', { type: 'number', min: 1, step: 1, required: true }), why = q.reason && el('input', { required: true, maxLength: 120 });
+    if (q.have) n.max = q.have;
+    box.replaceChildren(el('form', { class: 'card', onsubmit: (e) => { e.preventDefault(); give(Number(n.value), why ? why.value : undefined); } }, head,
+      el('label', {}, q.have ? 'Amount, ' + (q.count ? q.have : money(q.have)) + ' at most' : 'Amount', n), why && el('label', {}, q.reason, why),
+      el('div', { class: 'tools' }, el('button', { class: 'act' }, q.ok || 'OK'), no)));
+    n.focus();
+  }
+
   const on = {
     open() { $('menu').hidden = false; tab = tab in pages && (tab !== 'admin' || info.admin) ? tab : 'home'; go(tab); },
     close() { $('menu').hidden = true; },
@@ -169,8 +191,9 @@
     start(d) { info.admin = d.admin; info.places = d.places; refresh(); },
     places(l) { info.places = l; if (!$('menu').hidden) draw(); },
     draft(n) { draft = n; if (!$('menu').hidden && tab === 'admin') draw(); },
-    notify(d) { toast(d.text, d.kind); },
-    hud(d) { $('hud').hidden = !d.on || info.hud === false; $('speed').hidden = d.speed === undefined || d.speed === null; $('speedNow').textContent = d.speed; $('speedUnit').textContent = info.unit; },
+    notify(d) { toast(d); },
+    question,
+    hud(d) { $('hud').hidden = !d.on; $('speed').hidden = d.speed === undefined || d.speed === null; $('speedNow').textContent = d.speed; $('speedUnit').textContent = info.unit; },
     race,
     raceDone(d) {
       race({ state: 'none' });
@@ -181,7 +204,9 @@
     dead(s) { $('dead').hidden = !s; if (s) $('deadText').textContent = `Back on your feet in ${s} seconds`; },
   };
   window.addEventListener('message', (e) => { const d = e.data; if (d && Object.hasOwn(on, d.action)) on[d.action](d.data); });
-  window.addEventListener('keydown', (e) => { if (!$('menu').hidden && (e.key === 'Escape' || e.key === info.key)) { e.preventDefault(); post('close'); if (!inGame) on.close(); } });
+  window.addEventListener('keydown', (e) => {
+    if (!$('question').hidden && e.key === 'Escape') { e.preventDefault(); post('answer', {}); return; }
+    if (!$('menu').hidden && (e.key === 'Escape' || e.key === info.key)) { e.preventDefault(); post('close'); if (!inGame) on.close(); } });
   $('close').addEventListener('click', () => post('close'));
 
   window.vfBoot = async () => { const d = await post('ready'); Object.assign(info, d); if (!Array.isArray(info.places)) info.places = []; if (d.player) on.player(d.player); };

@@ -34,51 +34,53 @@ function VF.RemovePlace(id)
   return true
 end
 
--- The closest saved spawn, or any of them when they have no position yet.
-function VF.SpawnPoint(at)
-  local all = {}
-  for _, p in pairs(VF.Places) do if p.kind == 'spawn' then all[#all + 1] = p.data end end
-  if #all == 0 then return Config.DefaultSpawn end
-  if not at then return all[math.random(#all)] end
-  table.sort(all, function(a, b) return VF.Distance(a, at) < VF.Distance(b, at) end)
-  return all[1]
-end
-
-function VF.SendArrival(src)
-  local s = VF.SpawnPoint()
-  if Z.AllowPlayerTeleport then Z.AllowPlayerTeleport(src, s.x, s.y, s.z) end
-  TriggerClientEvent('vf:arrive', src, s)
-end
-
-local respawned = {}
-RegisterNetEvent('vf:dead', function()
-  local src = source
-  if not VF.OwnsSpawn() or respawned[src] and GetGameTimer() - respawned[src] < Config.RespawnSeconds * 1000 then return end
-  respawned[src] = GetGameTimer()
-  Wait(Config.RespawnSeconds * 1000)
-  local p = VF.Players[src]
-  if not GetPlayerName(src) then return end
-  local s = VF.SpawnPoint(VF.Coords(src))
-  if p then
-    local bill = math.min(p.cash, Config.HospitalBill)
-    if bill > 0 and VF.RemoveCash(src, bill) then VF.Notify(src, ('Hospital: -$%d'):format(bill), 'cash') end
-    if VF.RaceLeave then VF.RaceLeave(src) end
+-- The closest respawn point, or the arrival point of ZEX (Config.Start) while none is saved.
+function VF.SpawnPoint(src, at)
+  local best, closest = nil, math.huge
+  for _, p in pairs(VF.Places) do
+    if p.kind == 'spawn' then
+      local d = at and VF.Distance(p.data, at) or 0
+      if d < closest then best, closest = p.data, d end
+    end
   end
-  if Z.AllowPlayerTeleport then Z.AllowPlayerTeleport(src, s.x, s.y, s.z) end
-  if Z.AllowHealing then Z.AllowHealing(src, 10) end
-  TriggerClientEvent('vf:respawn', src, s)
+  return best or ZEX.GetStartPoint(src)
+end
+
+-- Death: ZEX says it and gets them up (Config.Death.Mode = 'script' in its config.lua), we choose when and where.
+local dying = {}
+local function died(src, death)
+  if not Config.Respawn then return end
+  local mine = {}
+  dying[src] = mine
+  VF.RaceLeave(src)
+  TriggerClientEvent('vf:dead', src, Config.RespawnSeconds)
+  Wait(Config.RespawnSeconds * 1000)
+  if dying[src] ~= mine then return end   -- they left, or died again since
+  dying[src] = nil
+  if not ZEX.IsDead(src) then return end   -- someone got them up
+  local at = death and death.x and death or VF.Coords(src)
+  if not ZEX.Revive(src, VF.SpawnPoint(src, at)) then return end
+  local bill = math.min(VF.Cash(src), Config.HospitalBill)
+  if bill > 0 and VF.RemoveCash(src, bill, 'hospital') then ZEX.Notify(src, 'You are back on your feet', 'money', 5, 'Hospital', '-' .. ZEX.FormatMoney(bill)) end
+end
+AddEventHandler('zex:playerDied', function(src, death) died(src, death) end)
+AddEventHandler('playerDropped', function() dying[tonumber(source)] = nil end)
+CreateThread(function()   -- after a restart of this resource: who was waiting
+  Wait(2000)
+  for _, p in ipairs(ZEX.GetPlayers()) do
+    if ZEX.IsDead(p.source) and not dying[p.source] then CreateThread(function() died(p.source, ZEX.GetDeath(p.source)) end) end
+  end
 end)
-AddEventHandler('playerDropped', function() respawned[tonumber(source)] = nil end)
 
 local travelled = {}
 VF.On('travel', 1, function(src, data, p)
   local place = VF.Places[math.tointeger(data.id)]
   if not place or place.kind ~= 'travel' then return false, 'This place does not exist' end
-  if VF.RaceOf(src) then return false, 'Not during a race' end
-  local left = travelled[p.license] and Config.Travel.cooldown - (os.time() - travelled[p.license]) or 0
+  if VF.RaceOf(src) or ZEX.IsDead(src) then return false, 'Not now' end
+  local left = travelled[p.character] and Config.Travel.cooldown - (os.time() - travelled[p.character]) or 0
   if left > 0 then return false, ('Wait %d seconds'):format(left) end
-  if not VF.RemoveCash(src, Config.Travel.price) then return false, 'Not enough cash' end
-  travelled[p.license] = os.time()
+  if not VF.RemoveCash(src, Config.Travel.price, 'travel') then return false, 'Not enough cash' end
+  travelled[p.character] = os.time()
   if Z.SetPlayerAuthority then Z.SetPlayerAuthority(src, 'teleport', 20) end   -- their game moves them, with their vehicle
   TriggerClientEvent('vf:travel', src, place.data)
   return true, 'Welcome to ' .. place.name
@@ -98,18 +100,18 @@ CreateThread(function()
       if at and old and now > old.t then
         local mph = VF.Distance(at, old.at) / ((now - old.t) / 1000) * 2.23694
         for _, t in ipairs(traps) do
-          local key = player.license .. t.id
+          local key = player.character .. ':' .. t.id
           -- Above 300 mph, they were moved: it is not driving.
           if mph >= Config.Trap.minMph and mph < 300 and VF.Distance(at, t.data) <= Config.Trap.radius + 10.0
             and (not paid[key] or os.time() - paid[key] >= Config.Trap.cooldown) then
             paid[key] = os.time()
             mph = math.floor(mph)
             local best = mph > (player.stats.trap or 0)
-            if best then player.stats.trap, player.dirty = mph, true end
-            VF.AddCash(src, mph * Config.Trap.cashPerMph)
+            if best then player.stats.trap = mph VF.Keep(player) end
+            VF.AddCash(src, mph * Config.Trap.cashPerMph, 'speed trap')
             VF.AddXp(src, Config.Trap.xp)
             local shown = Config.Unit == 'mph' and ('%d mph'):format(mph) or ('%d km/h'):format(math.floor(mph * 1.60934))
-            VF.Notify(src, ('%s: %s, +$%d%s'):format(t.name, shown, mph * Config.Trap.cashPerMph, best and ' (your best)' or ''), 'cash')
+            ZEX.Notify(src, shown .. (best and ', your best' or ''), 'money', 5, t.name, '+' .. ZEX.FormatMoney(mph * Config.Trap.cashPerMph))
           end
         end
       end

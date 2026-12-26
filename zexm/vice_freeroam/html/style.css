@@ -72,8 +72,18 @@ kbd { font: 600 .8rem Inter; border: 1px solid currentColor; border-radius: .2re
 #done, #dead { position: fixed; left: 0; right: 0; top: 30%; text-align: center; padding: 1.8rem; background: #140828d9; display: grid; gap: .4rem; justify-items: center; }
 #done strong, #dead strong { font: 400 3.2rem Righteous; color: var(--pink); }
 #done span { font-size: 1.3rem; }
-#toasts { position: fixed; left: 50%; bottom: 14%; transform: translateX(-50%); display: grid; gap: .5rem; justify-items: center; }
+#toasts { position: fixed; z-index: 5; left: 50%; bottom: 14%; transform: translateX(-50%); display: grid; gap: .5rem; justify-items: center; }
 .toast { background: #140828eb; padding: .7rem 1.2rem; border-radius: .3rem; font-weight: 500; box-shadow: inset .25rem 0 0 var(--aqua); }
+.toast { display: flex; gap: 1.4rem; align-items: center; max-width: 34rem; }
+.toast small { display: block; color: var(--soft); font-size: .9rem; }
+.toast b { font: 400 1.2rem Righteous; color: var(--aqua); white-space: nowrap; }
 .toast.error { box-shadow: inset .25rem 0 0 #ff5c5c; }
-.toast.level, .toast.race { box-shadow: inset .25rem 0 0 var(--pink); }
+.toast.announce, .toast.success { box-shadow: inset .25rem 0 0 var(--pink); }
+#question { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; }
+.card { width: 26rem; max-width: 90vw; max-height: 80vh; overflow: auto; background: #1b0b36; border-radius: .5rem; border-top: .3rem solid var(--pink); padding: 1.6rem; display: grid; gap: .9rem; margin: 0; }
+.card label, .card input { width: 100%; }
+.card h2 { margin: 0; }
+.lines { display: grid; gap: .4rem; }
+.lines button { display: flex; justify-content: space-between; text-align: left; }
+.lines small { display: block; color: var(--soft); }
 @media (prefers-reduced-motion: no-preference) { .toast { animation: in .2s ease-out; } @keyframes in { from { opacity: 0; transform: translateY(.5rem); } } }

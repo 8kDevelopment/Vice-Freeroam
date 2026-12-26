@@ -88,12 +88,9 @@ end)
 
 AddEventHandler('playerDropped', function() drafts[tonumber(source)] = nil end)
 
--- /vfadmin cash <player> <amount>, /vfadmin xp <player> <amount>. Also from the console of the server.
-RegisterCommand('vfadmin', function(src, args)
-  if not VF.IsAdmin(src) then return VF.Notify(src, 'Admins only', 'error') end
-  local who, n = tonumber(args[2]), math.tointeger(tonumber(args[3]))
-  local f = ({ cash = VF.AddCash, xp = VF.AddXp })[args[1]]
-  local ok = f and who and n and f(who, n)
-  local text = ok and 'Done' or 'Usage: vfadmin cash|xp <player id> <amount>'
-  if src == 0 then print(text) else VF.Notify(src, text, ok and 'info' or 'error') end
-end, false)
+-- /vfadmin xp <player> <amount>. Also from the console of the server. The money: /givemoney of ZEX.
+ZEX.RegisterCommand('vfadmin', Config.Admins, function(src, args)
+  local ok = args.what == 'xp' and VF.AddXp(args.player, args.amount)
+  local text = ok and 'Done' or 'Usage: vfadmin xp <player> <amount>'
+  if src == 0 then print(text) else VF.Notify(src, text, ok and 'success' or 'error') end
+end, 'Vice Freeroam: give xp to a player', { { name = 'what', type = 'word' }, { name = 'player', type = 'player' }, { name = 'amount', type = 'integer' } })

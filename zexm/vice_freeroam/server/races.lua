@@ -49,12 +49,12 @@ local function arrived(r, src, ms)
   if not p then return end
   p.stats.races = (p.stats.races or 0) + 1
   if a.place == 1 and r.starters > 1 then p.stats.wins = (p.stats.wins or 0) + 1 end
-  p.dirty = true
-  if cash > 0 then VF.AddCash(src, cash) end
+  VF.Keep(p)
+  if cash > 0 then VF.AddCash(src, cash, 'race') end
   if xp > 0 then VF.AddXp(src, xp) end
   CreateThread(function()
-    pcall(VF.Query, [[INSERT INTO vf_records (course, license, name, ms) VALUES (?, ?, ?, ?)
-      ON DUPLICATE KEY UPDATE ms = LEAST(ms, VALUES(ms)), name = VALUES(name)]], { r.course.id, p.license, p.name, ms })
+    pcall(VF.Query, [[INSERT INTO vf_records (course, character_id, name, ms) VALUES (?, ?, ?, ?)
+      ON DUPLICATE KEY UPDATE ms = LEAST(ms, VALUES(ms)), name = VALUES(name)]], { r.course.id, p.character, p.name, ms })
   end)
   TriggerEvent('vice_freeroam:raceFinished', src, r.course.id, a.place, ms)
 end
@@ -117,6 +117,7 @@ end
 
 local function join(src, r)
   if VF.RaceOf(src) then return false, 'You are already in a race' end
+  if ZEX.IsDead(src) then return false, 'Not now' end
   if r.state ~= 'lobby' then return false, 'This race has already started' end
   if count(r) >= Config.Race.maxPlayers then return false, 'This race is full' end
   local at = VF.Coords(src)
@@ -137,8 +138,9 @@ VF.On('race', 2, function(src, data)
     racers = {}, goAt = GetGameTimer() + Config.Race.lobbySeconds * 1000 }
   races[course.id] = r
   local ok, message = join(src, r)
+  if not ok then races[course.id] = nil return false, message end
   for other in pairs(VF.Players) do
-    if other ~= src then VF.Notify(other, ('%s starts in %d s. Join it in the menu, under Races.'):format(course.name, Config.Race.lobbySeconds), 'race') end
+    if other ~= src then VF.Notify(other, ('%s starts in %d s. Join it in the menu, under Races.'):format(course.name, Config.Race.lobbySeconds), 'announce') end
   end
   CreateThread(function()
     local fine, err = pcall(run, r)
