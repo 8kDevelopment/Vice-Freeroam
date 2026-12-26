@@ -9,6 +9,8 @@ An open-world freeroam framework with a neon Vice look, in two editions:
 
 **The FiveM framework works as well:** install the folder that matches your server.
 
+**New here? Start with the [install guide](INSTALL.md).**
+
 > **Status:** the ZexM edition has not been run inside the game yet. Its server logic passes the tests in `tests/`, against a simulated ZEX. ZexM and ZEX are both in beta, so test on a private server first.
 
 ## ZexM edition
@@ -22,24 +24,10 @@ ZEX is the single source for money, ranks and vehicles, so other ZEX scripts wor
 
 ### Install
 
-1. Copy the three folders of `zexm/` into the `resources` folder of your server. If your server already has `zexframework` and `zex_sql`, see below.
-2. Create an empty MariaDB or MySQL database. The tables are created by themselves.
-3. In `server.cfg`:
+**[Follow the install guide](INSTALL.md)**, step by step. In short:
 
-```cfg
-set mysql_connection_string "mysql://user:password@127.0.0.1:3306/database"
-ensure zex_sql
-ensure zexframework
-ensure vice_freeroam
-```
-
-4. Start the server, join it, then write `setgroup 1 owner` in its console, where `1` is your number.
-
-**Already a ZEX server?** Keep your `zexframework`, copy only `vice_freeroam`, and set these in its `config.lua`:
-
-- `Config.Resources`: `Notify = 'vice_freeroam'` and `Death = ''`
-- `Config.Death`: `Mode = 'script'`
-- to keep your own death system instead: `Config.Respawn = false` in `vice_freeroam/config.lua`
+- **Server made with the ZexM / SixM launcher:** it already has ZEX. Copy only `zexm/vice_freeroam`, add `ensure vice_freeroam`, and change three values in the config of ZEX.
+- **Server without ZEX:** copy the three folders of `zexm/`, set `mysql_connection_string`, and ensure `zex_sql`, `zexframework`, `vice_freeroam` in this order.
 
 **The other official resources** (`zex_character`, `zex_inventory`, `zex_hud`...) are not in this repository: their license does not allow sharing copies. A server made with the ZexM launcher already has them, and they work next to this one. The cash HUD and speedometer here turn off when `zex_hud` and `zex_speedo` run.
 
@@ -64,17 +52,7 @@ AddEventHandler('vice_freeroam:raceFinished', function(source, raceId, place, ms
 
 ## Install on FiveM
 
-Needs [oxmysql](https://github.com/overextended/oxmysql) and [ox_lib](https://github.com/overextended/ox_lib).
-
-1. Copy `fivem/vice_freeroam` and `fivem/vice_freeroam_audio` into `resources`.
-2. In `server.cfg`:
-
-```cfg
-ensure oxmysql
-ensure ox_lib
-ensure vice_freeroam_audio
-ensure vice_freeroam
-```
+Needs [oxmysql](https://github.com/overextended/oxmysql), [ox_lib](https://github.com/overextended/ox_lib) and [bob74_ipl](https://github.com/Bob74/bob74_ipl). The steps are in the [install guide](INSTALL.md#fivem-gta-v).
 
 The API is in [`fivem/vice_freeroam/API.md`](fivem/vice_freeroam/API.md).
 

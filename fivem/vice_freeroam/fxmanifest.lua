@@ -10,6 +10,7 @@ version '2.0.0'
 dependencies {
     'oxmysql',
     'ox_lib',
+    'bob74_ipl',
     'vice_freeroam_audio'
 }
 
