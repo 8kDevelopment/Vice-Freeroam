@@ -1,0 +1,161 @@
+/* Vice Freeroam: modified from StreetKings by 919DESIGN & Envi-Scripts (Apache-2.0). See NOTICE. */
+/* -------------------------------------------------------------------------- */
+/* New message notification — Vice Freeroam panel styling                       */
+/* -------------------------------------------------------------------------- */
+
+/* Flat bottom edge so the timer bar stays full-width; top keeps a light VF angle. */
+.vf-msg-notif {
+  --vf-msg-notif-mask: polygon(0 0, 100% 2%, 100% 100%, 0 100%);
+
+  position: fixed;
+  top: calc((100vh - min(100vh, calc(100vw * var(--vf-ui-aspect-y) / var(--vf-ui-aspect-x)))) / 2 + 12rem);
+  right: calc((100vw - min(100vw, calc(100vh * var(--vf-ui-aspect-x) / var(--vf-ui-aspect-y)))) / 2 + 6rem);
+  z-index: 8000;
+  width: clamp(300px, 28vw, 440px);
+  background: linear-gradient(145deg, rgba(4, 3, 8, 0.98) 0%, rgba(1, 1, 4, 0.99) 100%);
+  border: 2px solid var(--vf-border-panel);
+  border-top: 4px solid var(--vf-color-spray);
+  border-radius: var(--vf-radius-panel);
+  clip-path: var(--vf-msg-notif-mask);
+  box-shadow: var(--vf-shadow-panel-inset), var(--vf-shadow-panel-drop);
+  pointer-events: none;
+  user-select: none;
+  transform: translateX(calc(100% + 2.5rem));
+  opacity: 0;
+  transition: transform 0.38s var(--vf-menu-transition-ease), opacity 0.28s ease;
+  overflow: hidden;
+}
+
+.vf-msg-notif.is-active {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.vf-msg-notif-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem 0.4rem;
+  border-bottom: 1px solid var(--vf-border-panel);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 62, 165, 0.1) 0%,
+    rgba(255, 62, 165, 0.03) 45%,
+    transparent 75%
+  );
+}
+
+.vf-msg-notif-label {
+  font-family: var(--vf-font-body);
+  font-size: clamp(0.78rem, 1.15vw, 0.95rem);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--vf-color-spray);
+  text-shadow: 1px 1px 0 var(--vf-gold-shadow);
+}
+
+.vf-msg-notif-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--vf-font-ui);
+  font-size: clamp(0.6rem, 0.85vw, 0.75rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vf-text-soft);
+}
+
+.vf-msg-notif-hint-glyph {
+  display: inline-flex;
+  align-items: center;
+}
+
+.vf-msg-notif-hint-icon {
+  width: 1rem;
+  height: 1rem;
+  object-fit: contain;
+}
+
+.vf-msg-notif-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.75rem 0.85rem 0.75rem;
+}
+
+.vf-msg-notif-avatar {
+  width: clamp(32px, 3.2vw, 42px);
+  height: clamp(32px, 3.2vw, 42px);
+  border-radius: 50%;
+  flex-shrink: 0;
+  position: relative;
+  background: rgba(255, 62, 165, 0.1);
+  box-shadow: 0 0 0 2px rgba(255, 62, 165, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.vf-msg-notif-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.vf-msg-notif-avatar span {
+  font-family: var(--vf-font-body);
+  font-size: clamp(0.88rem, 1.2vw, 1.05rem);
+  color: var(--vf-color-chalk);
+  letter-spacing: 0.04em;
+}
+
+.vf-msg-notif-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.vf-msg-notif-sender {
+  font-family: var(--vf-font-body);
+  font-size: clamp(0.88rem, 1.2vw, 1.05rem);
+  letter-spacing: 0.1em;
+  color: var(--vf-color-chalk);
+}
+
+.vf-msg-notif-preview {
+  font-family: var(--vf-font-ui);
+  font-size: clamp(0.7rem, 1vw, 0.84rem);
+  line-height: 1.45;
+  color: var(--vf-text-detail);
+  margin: 0;
+  display: -webkit-box;
+  line-clamp: 8;
+  -webkit-line-clamp: 8;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.vf-msg-notif-progress {
+  height: 4px;
+  background: linear-gradient(90deg, var(--vf-color-spray) 0%, var(--vf-color-ice) 100%);
+  transform-origin: left center;
+  opacity: 0;
+  box-sizing: border-box;
+}
+
+.vf-msg-notif.is-active .vf-msg-notif-progress {
+  opacity: 1;
+  animation: msgNotifDrain var(--notif-duration, 10s) linear both;
+}
+
+@keyframes msgNotifDrain {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}

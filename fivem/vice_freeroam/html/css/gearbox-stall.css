@@ -1,0 +1,174 @@
+/* Vice Freeroam: modified from StreetKings by 919DESIGN & Envi-Scripts (Apache-2.0). See NOTICE. */
+.vf-stall-restart {
+  position: absolute;
+  bottom: var(--vf-space-shell);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20vw;
+  padding: 1.4815vh 1.25vw 1.6667vh;
+  background: linear-gradient(160deg, var(--vf-panel-bg-a) 0%, var(--vf-panel-bg-b) 100%);
+  border: 0.0521vw solid rgba(255, 107, 107, 0.45);
+  clip-path: var(--vf-mask-panel);
+  box-shadow: var(--vf-shadow-panel-drop), var(--vf-shadow-panel-inset);
+  pointer-events: none;
+  user-select: none;
+  animation: stallIn 0.22s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+.vf-stall-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8333vh;
+  position: relative;
+  z-index: 1;
+}
+
+.vf-stall-restart::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -12deg,
+    transparent,
+    transparent 3px,
+    rgba(255, 255, 255, 0.02) 3px,
+    rgba(255, 255, 255, 0.02) 4px
+  );
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+.vf-stall-restart > * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes stallIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(1.1111vh); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+
+.vf-stall-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.vf-stall-kicker {
+  font-family: var(--vf-font-body);
+  font-size: 0.5208vw;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--vf-color-danger);
+}
+
+.vf-stall-key-row {
+  display: flex;
+  align-items: center;
+  gap: 0.625vw;
+}
+
+.vf-stall-key {
+  width: 2.0833vw;
+  height: 2.0833vw;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 62, 165, 0.18);
+  border: 0.0521vw solid rgba(255, 62, 165, 0.5);
+  font-family: var(--vf-font-body);
+  font-size: 0.9375vw;
+  letter-spacing: 0.08em;
+  color: var(--vf-color-spray);
+}
+
+.vf-stall-key.is-controller {
+  background: transparent;
+  border-color: transparent;
+}
+
+.vf-stall-key-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.vf-stall-label {
+  font-family: var(--vf-font-body);
+  font-size: 1.1458vw;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vf-text-primary);
+  line-height: 1;
+}
+
+.vf-stall-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3704vh;
+}
+
+.vf-stall-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.4167vw;
+}
+
+.vf-stall-bar-label {
+  font-family: var(--vf-font-ui);
+  font-size: 0.4688vw;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vf-text-soft);
+  width: 3.125vw;
+  flex-shrink: 0;
+}
+
+.vf-stall-bar-track {
+  flex: 1;
+  height: 0.3704vh;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.vf-stall-bar-fill {
+  height: 100%;
+  width: 0%;
+  transition: width 0.08s ease;
+}
+
+.vf-stall-bar-fill--progress {
+  background: linear-gradient(90deg, var(--vf-color-spray), #ff8a5c);
+}
+
+.vf-stall-bar-fill--timer {
+  width: 100%;
+  background: var(--vf-color-danger);
+  transition: width 0.1s linear;
+}
+
+.vf-stall-status {
+  font-family: var(--vf-font-ui);
+  font-size: 0.4688vw;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vf-text-soft);
+  transition: color 0.15s ease;
+}
+
+.vf-stall-status.is-success   { color: #5fff7c; }
+.vf-stall-status.is-countdown { color: var(--vf-color-danger-muted); }
+
+.vf-stall-restart.is-success {
+  border-color: rgba(95, 255, 124, 0.4);
+}
+
+.vf-stall-restart.is-countdown .vf-stall-key,
+.vf-stall-restart.is-countdown .vf-stall-label {
+  opacity: 0.35;
+}

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Vice Freeroam</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="hud" hidden>
+  <div class="cash" id="hudCash"></div>
+  <div class="lvl"><span id="hudLevel"></span><div class="bar"><i id="hudXp"></i></div></div>
+</div>
+<div id="speed" hidden><b id="speedNow"></b><span id="speedUnit"></span></div>
+<div id="race" hidden><div id="raceName"></div><div id="raceMain"></div><div id="raceSub"></div></div>
+<div id="count" hidden></div>
+<div id="done" hidden></div>
+<div id="dead" hidden><strong>You went down</strong><span id="deadText"></span></div>
+<div id="toasts" aria-live="polite"></div>
+
+<main id="menu" hidden>
+  <aside>
+    <div class="sign"><span>Vice</span><b>Freeroam</b></div>
+    <nav id="tabs"></nav>
+    <button class="quiet" id="close">Close <kbd>Esc</kbd></button>
+  </aside>
+  <section>
+    <header><h1 id="title"></h1><div class="wallet"><span id="wLevel"></span><strong id="wCash"></strong></div></header>
+    <div id="body"></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+/* Vice Freeroam: modified from StreetKings by 919DESIGN & Envi-Scripts (Apache-2.0). See NOTICE. */
+/* -------------------------------------------------------------------------- */
+/* Document shell — use on pages that overlay the game (transparent root)      */
+/* -------------------------------------------------------------------------- */
+
+.vf-shell,
+html.vf-transparent,
+html.vf-transparent body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+html.vf-transparent body {
+  font-family: var(--vf-font-body), system-ui, sans-serif;
+}
+
+/* -------------------------------------------------------------------------- */
+/* App host + invisible 16:9 letterbox (transparent mattes; clicks pass         */
+/* through outside the safe frame in CEF).                                    */
+/* -------------------------------------------------------------------------- */
+
+#app.vf-root,
+#app {
+  display: none;
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+#app.vf-root.visible,
+#app.visible {
+  display: flex;
+  opacity: 1;
+  transition: opacity 0.22s ease;
+}
+
+#app.vf-root.is-leaving,
+#app.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vf-ui-frame,
+.vf-letterbox {
+  box-sizing: border-box;
+  aspect-ratio: 16 / 9;
+  width: min(100vw, calc(100vh * var(--vf-ui-aspect-x) / var(--vf-ui-aspect-y)));
+  height: min(100vh, calc(100vw * var(--vf-ui-aspect-y) / var(--vf-ui-aspect-x)));
+  max-width: 100vw;
+  max-height: 100vh;
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: var(--vf-space-shell);
+  background: transparent;
+  container-type: inline-size;
+  container-name: vf-ui;
+}
+
+#app.is-mainmenu-controller-nav,
+#app.is-mainmenu-controller-nav *,
+.vf-phone.is-controller-nav,
+.vf-phone.is-controller-nav *,
+.vf-garage.is-controller-nav,
+.vf-garage.is-controller-nav *,
+.vf-modshop.is-controller-nav,
+.vf-modshop.is-controller-nav *,
+.vf-perfshop.is-controller-nav,
+.vf-perfshop.is-controller-nav *,
+.vf-dealership.is-controller-nav,
+.vf-dealership.is-controller-nav * {
+  cursor: none !important;
+}

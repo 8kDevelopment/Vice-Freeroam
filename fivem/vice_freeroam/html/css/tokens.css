@@ -1,0 +1,61 @@
+/* Vice Freeroam: modified from StreetKings by 919DESIGN & Envi-Scripts (Apache-2.0). See NOTICE. */
+/* -------------------------------------------------------------------------- */
+/* Design tokens — tweak the whole game from here                             */
+/* -------------------------------------------------------------------------- */
+
+:root {
+  --vf-font-display: 'Righteous', 'Bebas Neue', sans-serif;
+  --vf-font-body: 'Bebas Neue', sans-serif;
+  --vf-font-ui: 'Inter', system-ui, sans-serif;
+
+  --vf-color-chalk: #fff1f8;
+  --vf-color-spray: #ff3ea5;
+  --vf-color-pink: #1ae5dc;
+  --vf-color-ice: #ffb27a;
+  --vf-color-danger: #ff6b6b;
+  --vf-color-danger-muted: rgba(255, 160, 160, 0.82);
+
+  --vf-ink: #12061f;
+  --vf-gold-shadow: #4a0836;
+
+  --vf-text-primary: rgba(255, 255, 255, 0.92);
+  --vf-text-soft: rgba(255, 255, 255, 0.45);
+  --vf-text-muted: rgba(255, 255, 255, 0.42);
+  --vf-text-dim: rgba(255, 255, 255, 0.55);
+  --vf-text-detail: rgba(255, 255, 255, 0.5);
+
+  --vf-border-subtle: rgba(255, 255, 255, 0.1);
+  --vf-border-panel: rgba(255, 255, 255, 0.14);
+  --vf-border-glow: rgba(255, 62, 165, 0.55);
+  --vf-border-ice: rgba(255, 178, 122, 0.4);
+
+  --vf-panel-bg-a: rgba(28, 12, 56, 0.42);
+  --vf-panel-bg-b: rgba(14, 6, 32, 0.32);
+  --vf-card-bg-a: rgba(40, 18, 74, 0.5);
+  --vf-card-bg-b: rgba(20, 8, 40, 0.38);
+
+  /* vmin: stable padding in mattes + short viewports (not tied to ultrawide vw). */
+  --vf-space-shell: clamp(1.5rem, 2.75vmin, 4rem);
+  --vf-space-panel-x: 1.85rem;
+  --vf-space-panel-y: 2.25rem;
+  --vf-radius-panel: 0;
+
+  --vf-shadow-panel-inset: inset 0 2px 0 rgba(255, 255, 255, 0.07);
+  --vf-shadow-panel-drop: 0 18px 56px rgba(0, 0, 0, 0.4);
+  --vf-shadow-card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  --vf-ease: 0.15s ease;
+  --vf-menu-transition-duration: 0.32s;
+  --vf-menu-transition-ease: cubic-bezier(0.33, 1, 0.68, 1);
+  --vf-menu-shift: 28px;
+  --vf-mask-panel: polygon(0 0, 100% 2%, 98% 96%, 3% 100%, 0 88%);
+
+  --vf-panel-max: 520px;
+  --vf-shell-max-width: 520px;
+
+  /* Safe / letterbox region — all HUD-style UI lives inside this aspect box. */
+  --vf-ui-aspect-x: 16;
+  --vf-ui-aspect-y: 9;
+
+  font-size: 125%;
+}

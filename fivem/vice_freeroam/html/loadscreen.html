@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<!-- Vice Freeroam: modified from StreetKings by 919DESIGN & Envi-Scripts (Apache-2.0). See NOTICE. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vice Freeroam</title>
+  <link href="assets/fonts/fonts.css" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #140828;
+      font-family: 'Bebas Neue', sans-serif;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* -- Shared screen base -- */
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background: #140828;
+      opacity: 0;
+      transition: opacity 0.65s ease;
+      z-index: 10;
+    }
+
+    /* -- Controller notice -- */
+
+    .notice-icon {
+      width: clamp(56px, 8vmin, 80px);
+      height: clamp(56px, 8vmin, 80px);
+      margin-bottom: 1.75rem;
+      opacity: 0.82;
+    }
+
+    .notice-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.6rem, 3.8vmin, 2.4rem);
+      letter-spacing: 0.36em;
+      text-transform: uppercase;
+      color: #ff3ea5;
+      text-shadow: 0 0 28px rgba(255, 62, 165, 0.25);
+      margin-bottom: 0.65rem;
+      padding-left: 0.36em;
+    }
+
+    .notice-body {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: clamp(0.82rem, 1.6vmin, 0.95rem);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.48);
+      text-align: center;
+      max-width: min(440px, 72vw);
+    }
+
+    /* -- Loading screen -- */
+
+    #loadscreen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #140828;
+      background-image:
+        radial-gradient(ellipse 80% 60% at 50% 38%, rgba(26, 229, 220, 0.06) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 40% at 65% 55%, rgba(255, 62, 165, 0.03) 0%, transparent 60%),
+        repeating-linear-gradient(
+          -12deg,
+          transparent,
+          transparent 3px,
+          rgba(255, 255, 255, 0.015) 3px,
+          rgba(255, 255, 255, 0.015) 4px
+        );
+      opacity: 0;
+      transition: opacity 0.65s ease;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    #loadscreen::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background:
+        conic-gradient(from 0deg at 50% 50%,
+          transparent 0deg,
+          rgba(26, 229, 220, 0.015) 60deg,
+          transparent 120deg,
+          rgba(255, 62, 165, 0.012) 200deg,
+          transparent 280deg,
+          rgba(26, 229, 220, 0.01) 340deg,
+          transparent 360deg
+        );
+      animation: vf-ambient-rotate 45s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes vf-ambient-rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .load-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .brand {
+      font-family: 'Righteous', sans-serif;
+      font-size: clamp(5.5rem, 15vmin, 11rem);
+      line-height: 0.88;
+      text-align: center;
+      transform: rotate(-2deg);
+      letter-spacing: 0.02em;
+      animation: vf-brand-enter 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes vf-brand-enter {
+      from {
+        opacity: 0;
+        transform: rotate(-2deg) translateY(18px) scale(0.92);
+        filter: blur(6px);
+      }
+      to {
+        opacity: 1;
+        transform: rotate(-2deg) translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    .brand-vice {
+      display: block;
+      color: #fff1f8;
+      text-shadow:
+        6px 6px 0 #12061f,
+        -3px -3px 0 rgba(26, 229, 220, 0.5),
+        0 0 52px rgba(255, 62, 165, 0.2);
+    }
+
+    .brand-free {
+      display: block;
+      color: #ff3ea5;
+      text-shadow:
+        6px 6px 0 #4a0836,
+        0 0 40px rgba(255, 62, 165, 0.3);
+    }
+
+    .accent-line {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin: 1.75rem 0 1.35rem;
+      animation: vf-accent-enter 1s 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes vf-accent-enter {
+      from { opacity: 0; transform: scaleX(0); }
+      to { opacity: 1; transform: scaleX(1); }
+    }
+
+    .accent-dash {
+      width: 32px;
+      height: 3px;
+      background: #1ae5dc;
+      box-shadow: 0 0 10px rgba(26, 229, 220, 0.45);
+    }
+
+    .accent-diamond {
+      width: 6px;
+      height: 6px;
+      background: #ff3ea5;
+      transform: rotate(45deg);
+      box-shadow: 0 0 8px rgba(255, 62, 165, 0.4);
+    }
+
+    .tagline {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(0.9rem, 1.9vmin, 1.1rem);
+      letter-spacing: 0.58em;
+      color: rgba(255, 255, 255, 0.3);
+      text-transform: uppercase;
+      padding-left: 0.58em;
+      margin-bottom: 3.5rem;
+      animation: vf-tag-enter 0.8s 0.5s ease both;
+    }
+
+    @keyframes vf-tag-enter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .bar-wrap {
+      width: 82vw;
+      max-width: 960px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      border-radius: 1px;
+      position: absolute;
+      bottom: clamp(3.5rem, 6vmin, 5rem);
+      left: 50%;
+      transform: translateX(-50%);
+      animation: vf-bar-enter 0.6s 0.7s ease both;
+      z-index: 2;
+    }
+
+    @keyframes vf-bar-enter {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1ae5dc 0%, #ff3ea5 60%, #ffb27a 100%);
+      box-shadow:
+        0 0 6px rgba(255, 62, 165, 0.4),
+        0 0 16px rgba(26, 229, 220, 0.18);
+      border-radius: 1px;
+      transition: width 0.4s ease;
+    }
+
+    .bar-glow {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      left: 0;
+      width: 0%;
+      background: linear-gradient(90deg, transparent 70%, rgba(255, 62, 165, 0.12) 100%);
+      border-radius: 1px;
+      transition: width 0.4s ease;
+      pointer-events: none;
+    }
+
+    .status {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: clamp(0.6rem, 1vmin, 0.72rem);
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      color: rgba(255, 255, 255, 0.18);
+      text-transform: uppercase;
+      padding-left: 0.25em;
+      position: absolute;
+      bottom: clamp(1.8rem, 3.8vmin, 3rem);
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      min-height: 1.2em;
+      transition: color 0.4s ease, text-shadow 0.4s ease;
+      animation: vf-bar-enter 0.6s 0.7s ease both;
+      z-index: 2;
+    }
+
+    .status.is-done {
+      color: rgba(255, 62, 165, 0.65);
+      text-shadow: 0 0 12px rgba(255, 62, 165, 0.2);
+    }
+
+    .version-tag {
+      position: fixed;
+      bottom: clamp(1.2rem, 2.5vmin, 2rem);
+      right: clamp(1.5rem, 3vmin, 2.5rem);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: clamp(0.6rem, 1vmin, 0.7rem);
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.12);
+      z-index: 2;
+      animation: vf-bar-enter 0.6s 1s ease both;
+    }
+
+    @media (min-width: 3840px) and (min-height: 2160px) {
+      html {
+        font-size: 250%;
+      }
+
+
+
+      .accent-dash {
+        width: 4rem;
+        height: 6px;
+      }
+
+      .accent-diamond {
+        width: 0.75rem;
+        height: 0.75rem;
+      }
+
+      .tagline {
+        margin-bottom: 7rem;
+      }
+
+      .bar-wrap {
+        max-width: 48rem;
+        height: 4px;
+      }
+
+      .notice-body {
+        max-width: min(56ch, 90vw);
+      }
+    }
+    .vf-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .load-content { margin-top: -26vh; }
+    .brand { transform: none; font-size: clamp(3rem, 11vmin, 8rem); }
+    .brand-vice { font-family: 'Monoton', 'Righteous', sans-serif; font-weight: 400; font-size: 1.25em; color: #fff1f8; text-shadow: 0 0 10px #ff3ea5, 0 0 34px #ff3ea5; }
+    .brand-free { font-size: .62em; letter-spacing: .1em; color: #1ae5dc; text-shadow: 0 0 18px rgba(26, 229, 220, .7); }
+    @keyframes vf-brand-enter { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: blur(0); } }
+    .tagline { color: rgba(255, 255, 255, .85); margin-bottom: 0; }
+    .status, .version-tag { color: rgba(255, 255, 255, .75); }
+    .bar-wrap { height: 4px; background: rgba(255, 255, 255, .22); }
+  </style>
+</head>
+<body>
+
+  <!-- Controller notice -->
+  <div id="controllerNotice" class="screen">
+    <svg class="notice-icon" viewBox="0 0 24 24" fill="none" stroke="rgba(255,62,165,0.85)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+      <line x1="6" x2="10" y1="11" y2="11"/>
+      <line x1="8" x2="8" y1="9" y2="13"/>
+      <line x1="15" x2="15.01" y1="12" y2="12"/>
+      <line x1="18" x2="18.01" y1="10" y2="10"/>
+      <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>
+    </svg>
+    <p class="notice-title">Controller Supported</p>
+    <p class="notice-body">This community server has full support for controller throughout all UI and gameplay.</p>
+  </div>
+
+  <!-- Main loading screen -->
+  <div id="loadscreen">
+    <svg class="vf-scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140828"/><stop offset=".42" stop-color="#4b1465"/><stop offset=".68" stop-color="#d2347f"/><stop offset=".8" stop-color="#ff8a5c"/></linearGradient>
+<linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a0"/><stop offset="1" stop-color="#ff3ea5"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b6f8e"/><stop offset="1" stop-color="#140828"/></linearGradient>
+<mask id="slats"><rect width="1600" height="900" fill="#fff"/><g fill="#000"><rect y="560" width="1600" height="7"/><rect y="592" width="1600" height="10"/><rect y="626" width="1600" height="13"/><rect y="662" width="1600" height="17"/></g></mask>
+<g id="palm" fill="#0f0520"><path d="M-9 0C-4-150 6-270 34-392l13 4C24-265 14-150 15 0Z"/><path d="M40-392c-40-62-112-72-170-22 58-14 112-6 160 30Z"/><path d="M40-392c-58-22-122 10-146 82 40-46 88-68 142-70Z"/><path d="M40-392c-10-68 28-122 100-132-46 34-72 76-84 134Z"/><path d="M40-392c44-52 116-52 164 6-56-20-104-16-154 14Z"/><path d="M40-392c60-8 112 36 122 106-30-48-70-78-124-94Z"/><path d="M40-392c-40 14-66 62-56 122 12-46 34-80 68-108Z"/></g></defs>
+<rect width="1600" height="900" fill="url(#sky)"/><circle cx="800" cy="560" r="190" fill="url(#sun)" mask="url(#slats)"/>
+<g fill="#2a0e4a"><path d="M0 700V600h70v-44h64v60h50v-92h22v-26h12v26h22v110h74v-40h60v106Z"/><path d="M1600 700V588h-80v-52h-54v70h-64v-100h-14l-14-34-14 34h-16v128h-62v-44h-78v110Z"/></g>
+<rect y="700" width="1600" height="200" fill="url(#sea)"/><g fill="#ff8ac0" opacity=".55"><rect x="690" y="716" width="220" height="4"/><rect x="730" y="738" width="150" height="4"/><rect x="665" y="764" width="250" height="5"/><rect x="750" y="794" width="110" height="5"/></g>
+<use href="#palm" transform="translate(190 900) scale(1.5)"/><use href="#palm" transform="translate(1430 900) scale(-1.25 1.25)"/><use href="#palm" transform="translate(60 900) scale(-1 1)"/></svg>
+    <div class="load-content">
+      <h1 class="brand">
+        <span class="brand-vice">Vice</span>
+        <span class="brand-free">Freeroam</span>
+      </h1>
+      <div class="accent-line">
+        <span class="accent-dash"></span>
+        <span class="accent-diamond"></span>
+        <span class="accent-dash"></span>
+      </div>
+      <p class="tagline">Own the night</p>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-fill" id="barFill"></div>
+      <div class="bar-glow" id="barGlow"></div>
+    </div>
+    <p class="status" id="statusText">Loading&hellip;</p>
+    <span class="version-tag">Built on StreetKings</span>
+  </div>
+
+  <script>
+    var controllerNotice = document.getElementById('controllerNotice');
+    var loadscreen       = document.getElementById('loadscreen');
+    var barFill          = document.getElementById('barFill');
+    var barGlow          = document.getElementById('barGlow');
+    var statusText       = document.getElementById('statusText');
+
+    var FADE_MS = 650;
+    var HOLD_MS = 3000;
+
+    function fadeIn(el, durationMs, cb) {
+      el.style.transition = 'opacity ' + (durationMs / 1000).toFixed(2) + 's ease';
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          el.style.opacity = '1';
+          setTimeout(cb, durationMs);
+        });
+      });
+    }
+
+    function fadeOut(el, durationMs, cb) {
+      el.style.transition = 'opacity ' + (durationMs / 1000).toFixed(2) + 's ease';
+      el.style.opacity = '0';
+      setTimeout(cb, durationMs);
+    }
+
+    function setBarProgress(fraction) {
+      var pct = Math.min(100, Math.max(0, fraction * 100)).toFixed(1) + '%';
+      barFill.style.width = pct;
+      barGlow.style.width = pct;
+    }
+
+    var STATUS_LABELS = {
+      startDataFileEntries:  'Loading data files',
+      onDataFileEntry:       'Loading data files',
+      performMapLoadFunction:'Loading map',
+      startInitFunction:     'Initializing',
+      initFunctionInvoking:  'Initializing',
+      initFunctionInvoked:   'Initializing',
+      endInitFunction:       'Initializing',
+    };
+
+    function showScreen(el, next) {
+      fadeIn(el, FADE_MS, function () {
+        setTimeout(function () {
+          fadeOut(el, FADE_MS, function () {
+            el.style.display = 'none';
+            if (next) next();
+          });
+        }, HOLD_MS);
+      });
+    }
+
+    showScreen(controllerNotice, function () {
+      fadeIn(loadscreen, FADE_MS, function () {});
+    });
+
+    window.addEventListener('message', function (event) {
+      var data = event.data;
+      if (!data) return;
+
+      if (data.eventName === 'loadProgress') {
+        setBarProgress(data.loadFraction);
+        return;
+      }
+
+      if (data.eventName && STATUS_LABELS[data.eventName]) {
+        statusText.textContent = STATUS_LABELS[data.eventName];
+        return;
+      }
+
+      if (data.action === 'vice_freeroam:fadeOut') {
+        setBarProgress(1);
+        statusText.textContent = 'Done';
+        statusText.classList.add('is-done');
+        setTimeout(function () {
+          fadeOut(loadscreen, 850, function () {});
+        }, 250);
+      }
+    });
+  </script>
+</body>
+</html>

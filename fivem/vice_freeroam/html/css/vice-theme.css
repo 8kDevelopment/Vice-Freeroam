@@ -1,0 +1,9 @@
+/* Vice Freeroam theme: night sky, hot pink neon, turquoise, sunset orange. Loaded after the base styles. */
+.vf-brand, .brand { transform: none; font-size: clamp(2.6rem, 7cqi, 3.6rem); letter-spacing: 0; color: #fff1f8;
+  text-shadow: 0 0 8px rgba(255, 62, 165, .9), 0 0 30px rgba(255, 62, 165, .55); font-family: 'Monoton', 'Righteous', sans-serif; font-weight: 400; }
+.vf-brand span, .brand span { display: block; font-family: 'Righteous', sans-serif; font-size: .74em; letter-spacing: .12em; margin-top: .1em; color: #1ae5dc; text-shadow: 0 0 18px rgba(26, 229, 220, .6); }
+.credits-logo { font-family: 'Righteous', sans-serif; }
+.credits-logo span { margin-left: .25em; }
+.vf-panel, .panel { background: linear-gradient(160deg, rgba(64, 18, 92, .82) 0%, rgba(20, 8, 40, .86) 62%); border: 0; border-left: 4px solid #ff3ea5; clip-path: none; border-radius: 4px; }
+.vf-panel::before, .panel::before { background: none; }
+.vf-brand-version, .brand-version { transform: none; border: 0; background: #ff8a5c; box-shadow: none; }

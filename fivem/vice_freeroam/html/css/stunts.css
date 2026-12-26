@@ -1,0 +1,371 @@
+/* Vice Freeroam: modified from StreetKings by 919DESIGN & Envi-Scripts (Apache-2.0). See NOTICE. */
+/* -------------------------------------------------------------------------- */
+/* Stunt Creator HUD Panel                                                    */
+/* -------------------------------------------------------------------------- */
+
+.vf-stuntdev-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(18vw, 320px);
+  background: linear-gradient(180deg, rgba(5, 4, 9, 0.99) 0%, rgba(3, 2, 6, 0.985) 100%);
+  border-left: 4px solid var(--vf-color-spray);
+  border-right: 3px solid var(--vf-color-spray);
+  box-shadow: 6px 0 32px rgba(0, 0, 0, 0.55), inset -1px 0 0 rgba(255, 62, 165, 0.35);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  z-index: 900;
+  pointer-events: none;
+  animation: vfStuntdevIn 0.28s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+@keyframes vfStuntdevIn {
+  from { opacity: 0; transform: translateX(-100%); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.vf-stuntdev-header {
+  padding: 2.2vh 1.3vw 1.4vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3vh;
+}
+
+.vf-stuntdev-title {
+  font-family: var(--vf-font-body);
+  font-size: 1.25vw;
+  letter-spacing: 0.14em;
+  color: var(--vf-color-spray);
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.vf-stuntdev-subtitle {
+  font-family: var(--vf-font-ui);
+  font-size: 0.55vw;
+  letter-spacing: 0.08em;
+  color: var(--vf-text-muted);
+  min-height: 1.2em;
+}
+
+.vf-stuntdev-divider {
+  height: 1px;
+  background: var(--vf-border-subtle);
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.vf-stuntdev-mode-section {
+  padding: 1.4vh 1.3vw;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4vh;
+}
+
+.vf-stuntdev-mode-name {
+  font-family: var(--vf-font-body);
+  font-size: 1.05vw;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vf-text-primary);
+  line-height: 1;
+}
+
+.vf-stuntdev-mode-name.is-active {
+  color: var(--vf-color-spray);
+}
+
+.vf-stuntdev-mode-detail {
+  font-family: var(--vf-font-ui);
+  font-size: 0.58vw;
+  letter-spacing: 0.06em;
+  color: var(--vf-text-dim);
+}
+
+.vf-stuntdev-props-card {
+  margin: 0 1.3vw;
+  padding: 1vh 0.9vw;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5vh;
+}
+
+.vf-stuntdev-prop-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.vf-stuntdev-prop-label {
+  font-family: var(--vf-font-ui);
+  font-size: 0.52vw;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--vf-text-muted);
+}
+
+.vf-stuntdev-prop-value {
+  font-family: var(--vf-font-ui);
+  font-size: 0.62vw;
+  letter-spacing: 0.04em;
+  color: var(--vf-text-primary);
+}
+
+.vf-stuntdev-prop-value.is-accent {
+  color: var(--vf-color-spray);
+}
+
+.vf-stuntdev-checklist {
+  padding: 1.2vh 1.3vw;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55vh;
+}
+
+.vf-stuntdev-check-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5vw;
+}
+
+.vf-stuntdev-check-dot {
+  width: 0.45vw;
+  height: 0.45vw;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.vf-stuntdev-check-dot.is-placed {
+  border-color: var(--vf-color-spray);
+  background: var(--vf-color-spray);
+}
+
+.vf-stuntdev-check-label {
+  font-family: var(--vf-font-ui);
+  font-size: 0.55vw;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vf-text-muted);
+}
+
+.vf-stuntdev-check-label.is-placed {
+  color: var(--vf-text-primary);
+}
+
+.vf-stuntdev-spacer {
+  flex: 1;
+}
+
+.vf-stuntdev-controls {
+  padding: 1.2vh 1.3vw 2vh;
+  font-family: var(--vf-font-ui);
+  font-size: 0.48vw;
+  letter-spacing: 0.05em;
+  color: var(--vf-text-muted);
+  line-height: 1.8;
+  white-space: pre-line;
+}
+
+.vf-stuntdev-controls-group {
+  margin-bottom: 0.6vh;
+}
+
+.vf-stuntdev-controls-group-title {
+  font-family: var(--vf-font-ui);
+  font-size: 0.42vw;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.25);
+  margin-bottom: 0.2vh;
+}
+
+.vf-stuntdev-controls kbd {
+  font-family: var(--vf-font-ui);
+  font-size: 0.45vw;
+  letter-spacing: 0.06em;
+  color: var(--vf-text-primary);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 0.08vh 0.25vw;
+  margin: 0 0.04vw;
+}
+
+.vf-stuntdev-crosshair {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 1.4vw;
+  height: 1.4vw;
+  pointer-events: none;
+  z-index: 901;
+}
+
+.vf-stuntdev-crosshair::before,
+.vf-stuntdev-crosshair::after {
+  content: '';
+  position: absolute;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.vf-stuntdev-crosshair::before {
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.vf-stuntdev-crosshair::after {
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  transform: translateX(-50%);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Stunt Devtool Dialogs                                                      */
+/* -------------------------------------------------------------------------- */
+
+.vf-devtool-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 950;
+  animation: vfDevtoolFadeIn 0.18s ease both;
+}
+
+@keyframes vfDevtoolFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.vf-devtool-panel {
+  background: linear-gradient(160deg, rgba(14, 12, 18, 0.97), rgba(20, 8, 40, 0.96));
+  border: 0.0521vw solid var(--vf-border-panel);
+  box-shadow: var(--vf-shadow-panel-inset), var(--vf-shadow-panel-drop);
+  clip-path: var(--vf-mask-panel);
+  padding: 2.7778vh 2.6042vw 3.3333vh;
+  min-width: 23.4375vw;
+  max-width: 34.375vw;
+  display: flex;
+  flex-direction: column;
+  gap: 1.3889vh;
+  animation: vfDevtoolSlideIn 0.22s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+@keyframes vfDevtoolSlideIn {
+  from { opacity: 0; transform: translateY(1.8519vh); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.vf-devtool-eyebrow {
+  font-family: var(--vf-font-body);
+  font-size: 0.5729vw;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--vf-color-spray);
+  margin: 0;
+  opacity: 0.85;
+}
+
+.vf-devtool-title {
+  font-family: var(--vf-font-body);
+  font-size: 1.9792vw;
+  letter-spacing: 0.04em;
+  color: var(--vf-color-chalk);
+  margin: 0;
+  line-height: 1.05;
+}
+
+.vf-devtool-body {
+  font-family: var(--vf-font-ui);
+  font-size: 0.7292vw;
+  color: var(--vf-text-soft);
+  letter-spacing: 0.04em;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.vf-devtool-input-field {
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.05);
+  border: 0.0521vw solid var(--vf-border-panel);
+  color: var(--vf-text-primary);
+  font-family: var(--vf-font-ui);
+  font-size: 0.8333vw;
+  padding: 1.1111vh 0.7813vw;
+  outline: none;
+  transition: border-color 0.15s ease;
+  letter-spacing: 0.04em;
+}
+
+.vf-devtool-input-field:focus {
+  border-color: var(--vf-color-spray);
+  background: rgba(255, 62, 165, 0.05);
+}
+
+.vf-devtool-input-field::placeholder {
+  color: var(--vf-text-muted);
+  font-style: italic;
+}
+
+.vf-devtool-input-error {
+  font-family: var(--vf-font-ui);
+  font-size: 0.625vw;
+  color: var(--vf-color-danger);
+  letter-spacing: 0.06em;
+  margin: 0;
+  min-height: 1.3em;
+}
+
+.vf-devtool-actions {
+  display: flex;
+  gap: 0.7813vw;
+  margin-top: 0.9259vh;
+}
+
+.vf-devtool-btn {
+  flex: 1;
+  padding: 1.1111vh 0;
+  font-family: var(--vf-font-body);
+  font-size: 0.9375vw;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 0.0521vw solid transparent;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.vf-devtool-btn--cancel {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: var(--vf-text-soft);
+}
+
+.vf-devtool-btn--cancel:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--vf-text-primary);
+}
+
+.vf-devtool-btn--confirm {
+  background: rgba(255, 62, 165, 0.15);
+  border-color: rgba(255, 62, 165, 0.45);
+  color: var(--vf-color-spray);
+}
+
+.vf-devtool-btn--confirm:hover {
+  background: rgba(255, 62, 165, 0.25);
+  border-color: rgba(255, 62, 165, 0.7);
+}
